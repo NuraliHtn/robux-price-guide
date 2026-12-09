@@ -1,23 +1,86 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+const RATE = 8;
+const PACKS = [80, 160, 400, 800, 1000, 1700, 2000, 4500, 10000, 22500];
+const fmt = (n: number) => n.toLocaleString("ru-RU");
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "RoboShop — дешёвые робуксы, 1 R$ = 8 ₸" },
+      { name: "description", content: "Покупайте робуксы для Roblox по низкой цене: 1 робукс всего 8 тенге. Все пакеты и калькулятор цен." },
+      { property: "og:title", content: "RoboShop — дешёвые робуксы" },
+      { property: "og:description", content: "1 робукс = 8 тенге. Все пакеты и цены." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [amount, setAmount] = useState(500);
+  const [sel, setSel] = useState<number | null>(null);
+  const safe = Math.max(0, Math.floor(amount || 0));
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <span className="font-display text-2xl font-black tracking-tight">ROBO<span className="text-primary">SHOP</span></span>
+        <a href="#prices" className="rounded-full bg-primary px-5 py-2 font-bold text-primary-foreground">Цены</a>
+      </header>
+
+      <section className="mx-auto max-w-6xl px-6 py-16 text-center">
+        <p className="mb-4 inline-block rounded-full bg-accent px-4 py-1 text-sm font-semibold text-accent-foreground">Самые низкие цены в Казахстане</p>
+        <h1 className="font-display text-5xl font-black leading-tight md:text-7xl">Робуксы для Roblox<br /><span className="text-primary">всего 8 ₸</span> за 1 R$</h1>
+        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">Быстрая выдача, честный курс без скрытых комиссий. Выберите пакет или посчитайте любую сумму.</p>
+      </section>
+
+      <section id="prices" className="mx-auto max-w-6xl px-6 py-10">
+        <h2 className="font-display mb-8 text-3xl font-black">Все пакеты и цены</h2>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+          {PACKS.map((p) => (
+            <button key={p} onClick={() => { setSel(p); setAmount(p); }}
+              className={`rounded-2xl border-2 bg-card p-5 text-left transition hover:-translate-y-1 ${sel === p ? "border-primary shadow-glow" : "border-border"}`}>
+              <div className="font-display text-2xl font-black">{fmt(p)} <span className="text-primary">R$</span></div>
+              <div className="mt-2 text-xl font-bold">{fmt(p * RATE)} ₸</div>
+              <div className="mt-1 text-xs text-muted-foreground">{RATE} ₸ за робукс</div>
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-10 overflow-hidden rounded-2xl border border-border">
+          <table className="w-full text-left">
+            <thead className="bg-secondary text-secondary-foreground"><tr><th className="p-3">Количество робуксов</th><th className="p-3">Цена</th></tr></thead>
+            <tbody>
+              {PACKS.map((p) => (
+                <tr key={p} className="border-t border-border"><td className="p-3 font-semibold">{fmt(p)} R$</td><td className="p-3">{fmt(p * RATE)} ₸</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-10">
+        <div className="rounded-3xl bg-card p-8 shadow-glow">
+          <h2 className="font-display text-3xl font-black">Калькулятор</h2>
+          <label htmlFor="amt" className="mt-4 block text-muted-foreground">Сколько робуксов нужно?</label>
+          <div className="mt-2 flex flex-wrap items-center gap-4">
+            <input id="amt" type="number" min={1} value={amount} onChange={(e) => { setAmount(Number(e.target.value)); setSel(null); }}
+              className="w-48 rounded-xl border border-input bg-background px-4 py-3 text-xl font-bold" />
+            <span className="text-2xl">=</span>
+            <span data-testid="total" className="font-display text-4xl font-black text-primary">{fmt(safe * RATE)} ₸</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-4 px-6 py-10 md:grid-cols-3">
+        {[["⚡ Быстро", "Робуксы приходят на аккаунт в течение нескольких минут."], ["🔒 Безопасно", "Нам не нужен ваш пароль — только ник в Roblox."], ["💰 Дёшево", "Фиксированный курс 8 ₸ за 1 робукс на любой объём."]].map(([t, d]) => (
+          <div key={t} className="rounded-2xl border border-border bg-card p-6"><h3 className="text-xl font-bold">{t}</h3><p className="mt-2 text-muted-foreground">{d}</p></div>
+        ))}
+      </section>
+
+      <footer className="py-10 text-center text-sm text-muted-foreground">© RoboShop. Не связан с Roblox Corporation.</footer>
     </div>
   );
 }
